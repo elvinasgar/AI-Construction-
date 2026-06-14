@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI in Construction — The Machine Takeover</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ═══════ TOKENS ═══════ */
+:root {
+  --void:   #080808;
+  --void2:  #0f0f0f;
+  --void3:  #141414;
+  --green:  #39ff14;
+  --pink:   #ff006e;
+  --blue:   #00d4ff;
+  --yellow: #ffd60a;
+  --white:  #f0ede8;
+  --muted:  #555;
+  --chakra: 'Chakra Petch', sans-serif;
+  --mono:   'Space Mono', monospace;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--void);color:var(--white);
+  font-family:var(--mono);overflow-x:hidden;
+  cursor:none;
+}
+::selection{background:var(--green);color:#000;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:var(--void);}
+::-webkit-scrollbar-thumb{background:var(--green);}
+
+/* CURSOR */
+#c{position:fixed;width:12px;height:12px;border:2px solid var(--green);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:border-color .2s;animation:cBlink 1.5s ease infinite;}
+@keyframes cBlink{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* SCANLINES */
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.15),rgba(0,0,0,.15) 1px,transparent 1px,transparent 3px);pointer-events:none;z-index:9000;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:0 4%;height:52px;display:flex;align-items:center;justify-content:space-between;background:rgba(8,8,8,.9);backdrop-filter:blur(10px);border-bottom:1px solid rgba(57,255,20,.12);}
+.n-logo{font-family:var(--chakra);font-size:.9rem;font-weight:700;letter-spacing:4px;color:var(--green);text-transform:uppercase;}
+.n-logo::before{content:'[';color:var(--pink);}.n-logo::after{content:']';color:var(--pink);}
+.n-links{display:flex;gap:24px;}
+.n-links a{font-size:.55rem;letter-spacing:2px;color:var(--muted);text-decoration:none;text-transform:uppercase;transition:color .2s;}
+.n-links a:hover{color:var(--green);}
+.n-mob{display:none;flex-direction:column;gap:4px;cursor:pointer;}
+.n-mob span{width:18px;height:1.5px;background:var(--muted);display:block;}
+.mob-m{display:none;position:fixed;inset:0;background:rgba(8,8,8,.97);z-index:499;flex-direction:column;align-items:center;justify-content:center;gap:28px;}
+.mob-m.open{display:flex;}
+.mob-m a{font-family:var(--chakra);font-size:1.2rem;letter-spacing:4px;text-transform:uppercase;color:var(--muted);text-decoration:none;}
+.mob-m a:hover{color:var(--green);}
+.mob-x{position:absolute;top:18px;right:22px;font-size:1.2rem;color:var(--muted);background:none;border:none;cursor:pointer;}
+
+/* ═══════ HERO ═══════ */
+#hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:80px 4% 60px;text-align:center;
+  position:relative;overflow:hidden;
+}
+
+/* Animated grid bg */
+#grid-cv{position:absolute;inset:0;z-index:0;}
+
+.hero-glitch-title{
+  position:relative;z-index:2;
+  font-family:var(--chakra);
+  font-size:clamp(2.5rem,7vw,6.5rem);
+  font-weight:700;line-height:.95;letter-spacing:2px;
+  text-transform:uppercase;
+  margin-bottom:20px;
+  animation:fadeUp .6s ease .2s both;
+}
+.hgt-line1{display:block;color:var(--white);}
+.hgt-line2{
+  display:block;
+  color:var(--green);
+  text-shadow:0 0 20px rgba(57,255,20,.5),0 0 60px rgba(57,255,20,.2);
+  position:relative;
+  animation:glitchText 4s ease infinite;
+}
+@keyframes glitchText{
+  0%,89%,100%{text-shadow:0 0 20px rgba(57,255,20,.5);transform:none;}
+  90%{text-shadow:3px 0 var(--pink),-3px 0 var(--blue);transform:skewX(-2deg);}
+  92%{text-shadow:-3px 0 var(--pink),3px 0 var(--blue);transform:skewX(2deg);}
+  94%{text-shadow:0 0 20px rgba(57,255,20,.5);transform:none;}
+}
+.hero-sub{
+  position:relative;z-index:2;
+  font-size:.68rem;letter-spacing:4px;color:rgba(240,237,232,.4);
+  margin-bottom:48px;
+  animation:fadeUp .6s ease .4s both;
+}
+.hero-sub em{color:var(--green);font-style:normal;}
+
+/* Hero terminal */
+.hero-terminal{
+  position:relative;z-index:2;
+  border:1px solid rgba(57,255,20,.2);
+  background:rgba(0,0,0,.5);
+  padding:16px 24px;
+  max-width:500px;width:100%;margin:0 auto 48px;
+  text-align:left;
+  animation:fadeUp .6s ease .6s both;
+}
+.ht-bar{display:flex;gap:6px;margin-bottom:12px;}
+.ht-dot{width:8px;height:8px;border-radius:50%;}
+.ht-dot:nth-child(1){background:#ff5f57;}.ht-dot:nth-child(2){background:#febc2e;}.ht-dot:nth-child(3){background:var(--green);}
+.ht-line{font-size:.65rem;color:rgba(240,237,232,.5);margin-bottom:4px;}
+.ht-line .prompt{color:var(--green);}
+.ht-line .cmd{color:var(--white);}
+.ht-line .out{color:var(--yellow);}
+.ht-line .blink{display:inline-block;width:8px;height:12px;background:var(--green);vertical-align:middle;animation:blink .8s step-end infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+.hero-scroll{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.hs-txt{font-size:.42rem;letter-spacing:4px;color:var(--muted);}
+.hs-line{width:1px;height:32px;background:linear-gradient(var(--green),transparent);animation:sl 2s ease infinite;}
+@keyframes sl{0%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(.3) translateY(8px)}}
+
+/* ═══════ SECTION BASE ═══════ */
+section{padding:88px 4%;}
+.sw{max-width:1100px;margin:0 auto;}
+.s2{background:var(--void2);}
+.s3{background:var(--void3);}
+.ch-tag{font-size:.52rem;letter-spacing:5px;color:var(--green);text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.ch-tag::before{content:'>>>';color:rgba(57,255,20,.4);}
+.ch-title{font-family:var(--chakra);font-size:clamp(1.8rem,4vw,3.2rem);font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--white);margin-bottom:44px;line-height:1.05;}
+.ch-title .g{color:var(--green);}.ch-title .p{color:var(--pink);}.ch-title .b{color:var(--blue);}
+.body-t{font-size:.82rem;line-height:1.9;color:rgba(240,237,232,.5);margin-bottom:14px;}
+.body-t strong{color:var(--white);}
+
+/* ═══════ BATTLE ARENA ═══════ */
+#battle{background:var(--void);position:relative;overflow:hidden;}
+#battle::before{content:'BATTLE ARENA';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:var(--chakra);font-size:8rem;font-weight:700;color:rgba(57,255,20,.02);letter-spacing:20px;white-space:nowrap;pointer-events:none;}
+
+.arena-wrap{max-width:1100px;margin:0 auto;}
+
+/* VS fighters */
+.fighters{display:flex;align-items:stretch;gap:0;margin:0 0 40px;position:relative;}
+.fighters::before{
+  content:'VS';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-family:var(--chakra);font-size:3rem;font-weight:700;
+  background:linear-gradient(135deg,var(--pink),var(--blue));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  z-index:10;text-shadow:none;
+  animation:vsPulse 2s ease infinite;
+}
+@keyframes vsPulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.1)}}
+
+.fighter{flex:1;border:1px solid;padding:28px 24px;position:relative;overflow:hidden;transition:transform .3s;}
+.fighter:hover{transform:scale(1.02);}
+.fighter-left{border-color:rgba(57,255,20,.3);background:rgba(57,255,20,.03);}
+.fighter-right{border-color:rgba(255,0,110,.3);background:rgba(255,0,110,.03);}
+
+/* Health bar */
+.hp-bar{height:6px;background:rgba(255,255,255,.08);margin-bottom:20px;overflow:hidden;}
+.hp-fill{height:100%;transition:width 2s ease;}
+.fighter-left .hp-fill{background:linear-gradient(90deg,var(--green),#7fff00);width:85%;}
+.fighter-right .hp-fill{background:linear-gradient(90deg,var(--pink),#ff6b9d);width:72%;}
+
+.f-tag{font-size:.48rem;letter-spacing:4px;text-transform:uppercase;margin-bottom:8px;}
+.fighter-left .f-tag{color:var(--green);}
+.fighter-right .f-tag{color:var(--pink);}
+.f-name{font-family:var(--chakra);font-size:1.3rem;font-weight:700;letter-spacing:2px;margin-bottom:6px;text-transform:uppercase;}
+.f-sub{font-size:.6rem;color:var(--muted);margin-bottom:20px;letter-spacing:1px;}
+
+/* Animated robot SVG area */
+.robot-area{width:100%;height:160px;position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:20px;}
+
+/* CSS Robot Left — BIM/GPT style */
+.robot-l{position:relative;animation:robotFloat 3s ease infinite;}
+@keyframes robotFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.rl-head{width:50px;height:40px;background:rgba(57,255,20,.15);border:2px solid var(--green);position:relative;margin:0 auto 4px;}
+.rl-head::before{content:'AI';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:var(--chakra);font-size:.75rem;font-weight:700;color:var(--green);}
+.rl-eye{position:absolute;width:8px;height:8px;background:var(--green);border-radius:50%;top:10px;animation:eyeBlink 3s ease infinite;}
+.rl-eye.l{left:8px;}.rl-eye.r{right:8px;animation-delay:.1s;}
+@keyframes eyeBlink{0%,90%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.rl-body{width:60px;height:50px;background:rgba(57,255,20,.08);border:2px solid rgba(57,255,20,.4);margin:0 auto;position:relative;display:flex;align-items:center;justify-content:center;}
+.rl-core{width:16px;height:16px;background:var(--green);border-radius:50%;animation:corePulse 1.5s ease infinite;}
+@keyframes corePulse{0%,100%{box-shadow:0 0 0 0 rgba(57,255,20,.4)}70%{box-shadow:0 0 0 8px rgba(57,255,20,0)}}
+.rl-arm{position:absolute;width:12px;height:30px;background:rgba(57,255,20,.2);border:1px solid rgba(57,255,20,.3);top:4px;}
+.rl-arm.la{left:-16px;animation:armSwing 2s ease infinite;}
+.rl-arm.ra{right:-16px;animation:armSwing 2s ease infinite reverse;}
+@keyframes armSwing{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(15deg)}}
+.rl-legs{display:flex;gap:8px;justify-content:center;margin-top:4px;}
+.rl-leg{width:14px;height:24px;background:rgba(57,255,20,.15);border:1px solid rgba(57,255,20,.3);}
+.rl-leg:first-child{animation:legWalk 1.2s ease infinite;}
+.rl-leg:last-child{animation:legWalk 1.2s ease infinite .6s;}
+@keyframes legWalk{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+
+/* CSS Robot Right — Autonomous/Rival */
+.robot-r{position:relative;animation:robotFloat2 2.7s ease infinite .5s;}
+@keyframes robotFloat2{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.rr-head{width:50px;height:40px;background:rgba(255,0,110,.12);border:2px solid var(--pink);position:relative;margin:0 auto 4px;clip-path:polygon(10% 0,90% 0,100% 20%,100% 100%,0 100%,0 20%);}
+.rr-head::before{content:'ML';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:var(--chakra);font-size:.75rem;font-weight:700;color:var(--pink);}
+.rr-eye-wrap{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:space-around;padding:0 6px;}
+.rr-eye{width:10px;height:4px;background:var(--pink);animation:rEyeScan 2s ease infinite;}
+@keyframes rEyeScan{0%,100%{width:10px}50%{width:4px}}
+.rr-body{width:60px;height:50px;background:rgba(255,0,110,.06);border:2px solid rgba(255,0,110,.4);margin:0 auto;position:relative;display:flex;align-items:center;justify-content:center;clip-path:polygon(5% 0,95% 0,100% 5%,100% 95%,95% 100%,5% 100%,0 95%,0 5%);}
+.rr-core{width:20px;height:6px;background:var(--pink);animation:rCoreSpin 1s linear infinite;}
+@keyframes rCoreSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.rr-arm{position:absolute;width:12px;height:28px;background:rgba(255,0,110,.15);border:1px solid rgba(255,0,110,.3);top:4px;}
+.rr-arm.la{left:-16px;animation:rArmSwing 1.5s ease infinite;}
+.rr-arm.ra{right:-16px;animation:rArmSwing 1.5s ease infinite reverse;}
+@keyframes rArmSwing{0%,100%{transform:rotate(20deg)}50%{transform:rotate(-20deg)}}
+.rr-legs{display:flex;gap:8px;justify-content:center;margin-top:4px;}
+.rr-leg{width:14px;height:24px;background:rgba(255,0,110,.12);border:1px solid rgba(255,0,110,.3);}
+.rr-leg:first-child{animation:rLeg 0.9s ease infinite;}
+.rr-leg:last-child{animation:rLeg 0.9s ease infinite .45s;}
+@keyframes rLeg{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* Energy beams between robots */
+.beam-wrap{position:absolute;top:50%;left:0;right:0;pointer-events:none;}
+.beam{height:2px;position:absolute;top:0;animation:beamAnim 1.5s ease infinite;}
+.beam1{background:linear-gradient(90deg,var(--green),transparent,var(--pink));left:25%;right:25%;animation-delay:0s;}
+.beam2{background:linear-gradient(90deg,transparent,var(--green),var(--blue),var(--pink),transparent);left:20%;right:20%;top:6px;opacity:.5;animation-delay:.3s;}
+.beam3{background:linear-gradient(90deg,var(--pink),transparent,var(--green));left:30%;right:30%;top:-4px;opacity:.4;animation-delay:.6s;}
+@keyframes beamAnim{0%,100%{opacity:.8;transform:scaleX(1)}50%{opacity:.2;transform:scaleX(.6)}}
+
+/* Stats under fighters */
+.f-stats{display:flex;flex-direction:column;gap:6px;}
+.f-stat{display:flex;justify-content:space-between;align-items:center;font-size:.58rem;}
+.f-stat-name{color:var(--muted);letter-spacing:1px;}
+.f-stat-bar{flex:1;height:3px;background:rgba(255,255,255,.07);margin:0 12px;position:relative;overflow:hidden;}
+.f-stat-fill{height:100%;position:absolute;left:0;top:0;}
+.fighter-left .f-stat-fill{background:var(--green);}
+.fighter-right .f-stat-fill{background:var(--pink);}
+.f-stat-val{color:var(--white);font-size:.55rem;min-width:28px;text-align:right;}
+
+/* Winner badge */
+.winner-badge{
+  position:absolute;top:12px;right:12px;
+  font-family:var(--chakra);font-size:.5rem;letter-spacing:3px;
+  padding:4px 10px;border:1px solid var(--yellow);
+  color:var(--yellow);text-transform:uppercase;
+  animation:winnerPulse 2s ease infinite;
+}
+@keyframes winnerPulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ═══════ AI APPROACHES ═══════ */
+.approach-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.ap-card{
+  border:1px solid rgba(255,255,255,.06);
+  padding:22px 18px;
+  position:relative;overflow:hidden;
+  transition:all .3s;
+}
+.ap-card:hover{transform:translateY(-4px) skewY(-1deg);border-color:var(--ac,var(--green));}
+.ap-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--ac,var(--green));
+  transform:scaleX(0);transform-origin:left;transition:transform .4s;
+}
+.ap-card:hover::before{transform:scaleX(1);}
+/* Weird moving bg */
+.ap-card::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(57,255,20,.04) 0%,transparent 60%);
+  transition:background .1s;
+  pointer-events:none;
+}
+.ap-icon{font-size:1.8rem;margin-bottom:10px;display:block;
+  animation:iconWobble 3s ease infinite;
+}
+@keyframes iconWobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.ap-name{font-family:var(--chakra);font-size:.9rem;font-weight:600;letter-spacing:1px;color:var(--white);margin-bottom:6px;text-transform:uppercase;}
+.ap-body{font-size:.7rem;color:rgba(240,237,232,.45);line-height:1.65;}
+.ap-tag{display:inline-block;margin-top:10px;font-size:.48rem;letter-spacing:2px;padding:3px 8px;border:1px solid;text-transform:uppercase;}
+
+/* ═══════ COMPARISON TABLE ═══════ */
+.cmp-table{width:100%;border-collapse:collapse;font-size:.75rem;margin:32px 0;}
+.cmp-table th{font-size:.5rem;letter-spacing:3px;text-transform:uppercase;padding:12px 14px;text-align:left;border-bottom:2px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02);}
+.cmp-table th.green{color:var(--green);}.cmp-table th.pink{color:var(--pink);}
+.cmp-table td{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.04);color:rgba(240,237,232,.55);vertical-align:top;}
+.cmp-table tr:hover td{background:rgba(255,255,255,.015);color:var(--white);}
+.cmp-table td:first-child{color:var(--muted);font-size:.6rem;letter-spacing:1px;}
+.cmp-table td.g{color:var(--green);}.cmp-table td.p{color:var(--pink);}.cmp-table td.b{color:var(--blue);}
+.win-cell{display:flex;align-items:center;gap:6px;}
+.win-dot{width:6px;height:6px;border-radius:50%;}
+.gd{background:var(--green);box-shadow:0 0 6px var(--green);}
+.pd{background:var(--pink);box-shadow:0 0 6px var(--pink);}
+.bd{background:var(--yellow);}
+
+/* ═══════ WEIRD FLOATING SECTION ═══════ */
+#weird{background:var(--void);position:relative;overflow:hidden;}
+.float-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.float-card{
+  border:1px solid rgba(255,255,255,.06);
+  padding:28px 24px;
+  position:relative;overflow:hidden;
+  transition:all .4s;
+}
+.float-card:nth-child(odd){animation:cardFloat 4s ease infinite;}
+.float-card:nth-child(even){animation:cardFloat 4s ease infinite 2s;}
+@keyframes cardFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.float-card:hover{transform:translateY(-8px) rotate(.5deg);border-color:rgba(0,212,255,.3);}
+.fc-num{
+  font-family:var(--chakra);font-size:4rem;font-weight:700;
+  color:rgba(0,212,255,.06);line-height:1;margin-bottom:8px;
+}
+.fc-title{font-family:var(--chakra);font-size:1rem;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--blue);margin-bottom:10px;}
+.fc-body{font-size:.72rem;color:rgba(240,237,232,.45);line-height:1.7;}
+/* Chaos bg shapes */
+.chaos-shape{position:absolute;pointer-events:none;border-radius:50%;filter:blur(60px);animation:shapeDrift 8s ease infinite;}
+.cs1{width:300px;height:300px;background:rgba(57,255,20,.04);top:-100px;right:-100px;animation-delay:0s;}
+.cs2{width:200px;height:200px;background:rgba(255,0,110,.05);bottom:-50px;left:-50px;animation-delay:3s;}
+.cs3{width:150px;height:150px;background:rgba(0,212,255,.04);top:50%;left:30%;animation-delay:5s;}
+@keyframes shapeDrift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(20px,-10px) scale(1.1)}66%{transform:translate(-10px,15px) scale(.9)}}
+
+/* ═══════ FUTURE TIMELINE ═══════ */
+.ft-items{display:flex;flex-direction:column;gap:0;}
+.ft-item{
+  display:flex;align-items:flex-start;gap:24px;
+  padding:24px 0;border-bottom:1px solid rgba(255,255,255,.04);
+  transition:all .3s;
+}
+.ft-item:hover{padding-left:8px;}
+.ft-yr{
+  font-family:var(--chakra);font-size:1.6rem;font-weight:700;
+  min-width:80px;line-height:1;
+}
+.ft-yr.now{color:var(--green);}
+.ft-yr.near{color:var(--blue);}
+.ft-yr.far{color:var(--yellow);}
+.ft-yr.wild{color:var(--pink);}
+.ft-body{}
+.ft-title{font-family:var(--chakra);font-size:.9rem;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--white);margin-bottom:6px;}
+.ft-desc{font-size:.7rem;color:rgba(240,237,232,.45);line-height:1.65;}
+.ft-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.ft-tag{font-size:.48rem;letter-spacing:2px;padding:3px 8px;border:1px solid rgba(255,255,255,.08);color:var(--muted);}
+
+/* ═══════ MANIFESTO ═══════ */
+.manifesto{
+  background:var(--void);border-top:1px solid rgba(57,255,20,.12);
+  padding:80px 4%;text-align:center;position:relative;overflow:hidden;
+}
+.manifesto::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 0%,rgba(57,255,20,.05) 0%,transparent 60%);
+}
+.m-inner{position:relative;z-index:1;max-width:700px;margin:0 auto;}
+.m-code{
+  font-size:.65rem;letter-spacing:4px;color:var(--green);
+  display:block;margin-bottom:32px;opacity:.6;
+}
+.m-title{
+  font-family:var(--chakra);
+  font-size:clamp(2rem,5vw,4.5rem);
+  font-weight:700;text-transform:uppercase;letter-spacing:2px;
+  line-height:.95;color:var(--white);margin-bottom:28px;
+}
+.m-body{font-size:.75rem;line-height:1.9;color:rgba(240,237,232,.45);margin-bottom:32px;}
+.m-body strong{color:var(--white);}
+.m-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--chakra);font-size:.75rem;font-weight:600;letter-spacing:3px;text-transform:uppercase;
+  padding:14px 32px;border:1px solid var(--green);color:var(--green);
+  text-decoration:none;transition:all .25s;
+  position:relative;overflow:hidden;
+}
+.m-btn::before{content:'';position:absolute;inset:0;background:var(--green);transform:scaleX(0);transform-origin:left;transition:transform .25s;z-index:-1;}
+.m-btn:hover::before{transform:scaleX(1);}
+.m-btn:hover{color:var(--void);}
+
+footer{
+  background:var(--void);border-top:1px solid rgba(255,255,255,.04);
+  padding:24px 4%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+}
+.f-logo{font-family:var(--chakra);font-size:.75rem;letter-spacing:3px;color:rgba(57,255,20,.4);}
+.f-note{font-size:.5rem;letter-spacing:2px;color:rgba(85,85,85,.6);}
+.f-links{display:flex;gap:16px;}
+.f-links a{font-size:.5rem;letter-spacing:2px;color:var(--muted);text-decoration:none;transition:color .2s;}
+.f-links a:hover{color:var(--green);}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease;}
+.rv.on{opacity:1;transform:none;}
+.rv.d1{transition-delay:.08s;}.rv.d2{transition-delay:.16s;}.rv.d3{transition-delay:.24s;}.rv.d4{transition-delay:.32s;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .n-links{display:none;}.n-mob{display:flex;}
+  section{padding:72px 4%;}
+  .approach-grid{grid-template-columns:1fr 1fr;}
+  .float-grid{grid-template-columns:1fr;}
+  .fighters{flex-direction:column;}
+  .fighters::before{display:none;}
+  footer{flex-direction:column;text-align:center;}
+}
+@media(max-width:580px){
+  .approach-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div id="c"></div>
+
+<nav>
+  <div class="n-logo">AI//CONSTRUCT</div>
+  <div class="n-links">
+    <a href="#battle">Battle</a>
+    <a href="#approaches">Approaches</a>
+    <a href="#compare">Compare</a>
+    <a href="#future">Future</a>
+  </div>
+  <div class="n-mob" onclick="document.getElementById('mm').classList.add('open')"><span></span><span></span><span></span></div>
+</nav>
+<div class="mob-m" id="mm">
+  <button class="mob-x" onclick="document.getElementById('mm').classList.remove('open')">✕</button>
+  <a href="#battle" onclick="document.getElementById('mm').classList.remove('open')">Battle</a>
+  <a href="#approaches" onclick="document.getElementById('mm').classList.remove('open')">Approaches</a>
+  <a href="#compare" onclick="document.getElementById('mm').classList.remove('open')">Compare</a>
+  <a href="#future" onclick="document.getElementById('mm').classList.remove('open')">Future</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="grid-cv"></canvas>
+  <h1 class="hero-glitch-title">
+    <span class="hgt-line1">AI in</span>
+    <span class="hgt-line2">Construction</span>
+  </h1>
+  <div class="hero-sub">
+    The machines are <em>already here</em> · They are building the world
+  </div>
+  <div class="hero-terminal">
+    <div class="ht-bar"><div class="ht-dot"></div><div class="ht-dot"></div><div class="ht-dot"></div></div>
+    <div class="ht-line"><span class="prompt">$ </span><span class="cmd">ai --status construction</span></div>
+    <div class="ht-line"><span class="out">→ BIM AI: ACTIVE [GPT-4V integrated]</span></div>
+    <div class="ht-line"><span class="out">→ Safety Vision: ACTIVE [99.2% accuracy]</span></div>
+    <div class="ht-line"><span class="out">→ Schedule Optimizer: RUNNING [Primavera + ML]</span></div>
+    <div class="ht-line"><span class="out">→ Digital Twin: SYNCING [Δ 0.3ms latency]</span></div>
+    <div class="ht-line"><span class="prompt">$ </span><span class="blink"></span></div>
+  </div>
+  <div class="hero-scroll"><span class="hs-txt">SCROLL DOWN</span><div class="hs-line"></div></div>
+</section>
+
+<!-- BATTLE ARENA -->
+<section id="battle" class="s2">
+  <div class="arena-wrap">
+    <div class="ch-tag rv">01 — AI vs AI</div>
+    <h2 class="ch-title rv"><span class="g">Generative AI</span> vs <span class="p">Predictive ML</span></h2>
+    <p class="body-t rv">Two dominant AI paradigms are reshaping construction. They don't always agree. In fact — they fight for priority in every project. Here's the <strong>battle.</strong></p>
+
+    <div class="fighters rv">
+      <!-- LEFT FIGHTER -->
+      <div class="fighter fighter-left">
+        <div class="hp-bar"><div class="hp-fill"></div></div>
+        <div class="f-tag">CHALLENGER — GENERATIVE AI</div>
+        <div class="f-name">GPT / LLM Stack</div>
+        <div class="f-sub">Language · Vision · Design · Documentation</div>
+        <div class="robot-area">
+          <div class="beam-wrap">
+            <div class="beam beam1"></div>
+            <div class="beam beam2"></div>
+            <div class="beam beam3"></div>
+          </div>
+          <div class="robot-l">
+            <div class="rl-head">
+              <div class="rl-eye l"></div>
+              <div class="rl-eye r"></div>
+            </div>
+            <div class="rl-body">
+              <div class="rl-arm la"></div>
+              <div class="rl-arm ra"></div>
+              <div class="rl-core"></div>
+            </div>
+            <div class="rl-legs">
+              <div class="rl-leg"></div>
+              <div class="rl-leg"></div>
+            </div>
+          </div>
+        </div>
+        <div class="f-stats">
+          <div class="f-stat"><span class="f-stat-name">CREATIVITY</span><div class="f-stat-bar"><div class="f-stat-fill" style="width:95%"></div></div><span class="f-stat-val">95</span></div>
+          <div class="f-stat"><span class="f-stat-name">ACCURACY</span><div class="f-stat-bar"><div class="f-stat-fill" style="width:72%"></div></div><span class="f-stat-val">72</span></div>
+          <div class="f-stat"><span class="f-stat-name">SPEED</span><div class="f-stat-bar"><div class="f-stat-fill" style="width:88%"></div></div><span class="f-stat-val">88</span></div>
+          <div class="f-stat"><span class="f-stat-name">EXPLAINABILITY</span><div class="f-stat-bar"><div class="f-stat-fill" style="width:45%"></div></div><span class="f-stat-val">45</span></div>
+          <div class="f-stat"><span class="f-stat-name">COST</span><div class="f-stat-bar"><div class="f-stat-fill" style="width:60%"></div></div><span class="f-stat-val">60</span></div>
+        </div>
+      </div>
+
+      <!-- RIGHT FIGHTER -->
+      <div class="fighter fighter-right">
+        <div class="winner-badge">MVP</div>
+        <div class="hp-bar"><div class="hp-fill"></div></div>
+        <div class="f-tag">INCUMBENT — PREDICTIVE ML</div>
+        <div class="f-name">Classical ML / CV</div>
+        <div class="f-sub">Prediction · Detection · Optimization · Safety</div>
+        <div class="robot-area" style="justify-content:flex-end;">
+          <div class="robot-r">
+            <div class="rr-head">
+              <div class="rr-eye-wrap">
+                <div class="rr-eye"></div>
+                <div class="rr-eye"></div>
+              </div>
+            </div>
+            <div class="rr-body">
+              <div class="rr-arm la"></div>
+              <div class="rr-arm ra"></div>
+              <div class="rr-core"></div>
+            </div>
+            <div class="rr-legs">
+              <div class="rr-leg"></div>
+              <div class="rr-leg"></div>
+            </div>
+          </div>
+        </div>
+        <div class="f-stats">
+          <div class="f-stat"><span class="f-stat-name">CREATIVITY</span><div class="f-stat-bar"><div class="f-stat-fill" style="width:30%"></div></div><span class="f-stat-val">30</span></div>
+          <div class="f-stat"><span class="f-stat-name">ACCURACY</span><div class="f-stat-bar"><div class="f-stat-fill" style="width:94%"></div></div><span class="f-stat-val">94</span></div>
+          <div class="f-stat"><span class="f-stat-name">SPEED</span><div class="f-stat-bar"><div class="f-stat-fill" style="width:91%"></div></div><span class="f-stat-val">91</span></div>
+          <div class="f-stat"><span class="f-stat-name">EXPLAINABILITY</span><div class="f-stat-bar"><div class="f-stat-fill" style="width:82%"></div></div><span class="f-stat-val">82</span></div>
+          <div class="f-stat"><span class="f-stat-name">COST</span><div class="f-stat-bar"><div class="f-stat-fill" style="width:85%"></div></div><span class="f-stat-val">85</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="border:1px solid rgba(255,214,10,.2);padding:16px 22px;background:rgba(255,214,10,.03);font-size:.7rem;color:rgba(240,237,232,.5);line-height:1.8;" class="rv">
+      <span style="color:var(--yellow);font-family:var(--chakra);font-size:.52rem;letter-spacing:3px;display:block;margin-bottom:6px;">VERDICT</span>
+      The real winner? <strong style="color:var(--white);">Hybrid systems.</strong> Predictive ML handles safety, scheduling, and quality detection with proven accuracy. Generative AI handles design, documentation, and communication. They are not enemies — they are <strong style="color:var(--white);">teammates who argue about priorities.</strong>
+    </div>
+  </div>
+</section>
+
+<!-- AI APPROACHES -->
+<section id="approaches">
+  <div class="sw">
+    <div class="ch-tag rv">02 — Approaches</div>
+    <h2 class="ch-title rv">How AI <span class="g">Attacks</span> Construction</h2>
+    <div class="approach-grid rv">
+      <div class="ap-card" style="--ac:var(--green)">
+        <span class="ap-icon">🏗️</span>
+        <div class="ap-name">BIM + AI</div>
+        <div class="ap-body">GPT-4V reads drawings, flags clashes, generates specifications. What took engineers 8 hours now takes 4 minutes. The model does not get tired. It does not miss a column.</div>
+        <span class="ap-tag" style="border-color:rgba(57,255,20,.3);color:var(--green)">Generative · Design</span>
+      </div>
+      <div class="ap-card" style="--ac:var(--pink)">
+        <span class="ap-icon">👁️</span>
+        <div class="ap-name">Safety Vision AI</div>
+        <div class="ap-body">Computer vision cameras scan site 24/7. Worker without PPE? Alert in 0.3 seconds. Dangerous zone breach? Gate locks automatically. No human supervisor has these reflexes.</div>
+        <span class="ap-tag" style="border-color:rgba(255,0,110,.3);color:var(--pink)">Computer Vision · HSE</span>
+      </div>
+      <div class="ap-card" style="--ac:var(--blue)">
+        <span class="ap-icon">📅</span>
+        <div class="ap-name">Schedule AI</div>
+        <div class="ap-body">ML models trained on 10,000+ project histories predict your delay before it happens. They re-sequence activities in real time as conditions change. Primavera's smarter cousin.</div>
+        <span class="ap-tag" style="border-color:rgba(0,212,255,.3);color:var(--blue)">Predictive ML · Planning</span>
+      </div>
+      <div class="ap-card" style="--ac:var(--yellow)">
+        <span class="ap-icon">🌐</span>
+        <div class="ap-name">Digital Twin AI</div>
+        <div class="ap-body">A living, breathing copy of the construction site running in parallel. Sensors feed data. AI runs simulations. You see what goes wrong before it goes wrong. Construction as videogame.</div>
+        <span class="ap-tag" style="border-color:rgba(255,214,10,.3);color:var(--yellow)">Simulation · IoT</span>
+      </div>
+      <div class="ap-card" style="--ac:var(--green)">
+        <span class="ap-icon">🤖</span>
+        <div class="ap-name">Autonomous Robots</div>
+        <div class="ap-body">Bricklaying robots (SAM100). Rebar-tying robots. Concrete-pouring drones. They do not complain about heat. They work nights. They are slower than skilled workers — for now.</div>
+        <span class="ap-tag" style="border-color:rgba(57,255,20,.3);color:var(--green)">Robotics · Automation</span>
+      </div>
+      <div class="ap-card" style="--ac:var(--pink)">
+        <span class="ap-icon">📊</span>
+        <div class="ap-name">Cost AI</div>
+        <div class="ap-body">Generative AI writes BOQs from drawings. Predictive ML forecasts material price volatility. Together they can slash estimating time by 70% and improve accuracy by 15–30%.</div>
+        <span class="ap-tag" style="border-color:rgba(255,0,110,.3);color:var(--pink)">NLP · Forecasting</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE TABLE -->
+<section id="compare" class="s3">
+  <div class="sw">
+    <div class="ch-tag rv">03 — Head to Head</div>
+    <h2 class="ch-title rv"><span class="g">Gen AI</span> vs <span class="p">Predictive ML</span><br>in Construction</h2>
+    <table class="cmp-table rv">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th class="green">Generative AI (GPT/LLM)</th>
+          <th class="pink">Predictive ML / CV</th>
+          <th>Winner</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Design & Drawing</td><td class="g">Auto-generates specs, checks clashes, reads drawings</td><td>Limited — can detect patterns but can't create</td><td><div class="win-cell"><div class="win-dot gd"></div> Gen AI</div></td></tr>
+        <tr><td>HSE Safety</td><td>Can write safety plans, analyze reports</td><td class="p">Real-time CV detection: helmets, zones, posture</td><td><div class="win-cell"><div class="win-dot pd"></div> Pred ML</div></td></tr>
+        <tr><td>Schedule Optimization</td><td>Can reason about plans, suggest changes</td><td class="p">Trained on thousands of projects, predicts delays accurately</td><td><div class="win-cell"><div class="win-dot pd"></div> Pred ML</div></td></tr>
+        <tr><td>Documentation</td><td class="g">RFIs, method statements, reports — auto-generated</td><td>Cannot generate structured text</td><td><div class="win-cell"><div class="win-dot gd"></div> Gen AI</div></td></tr>
+        <tr><td>Quality Control</td><td>Can analyze photos, flag issues in reports</td><td class="p">Precision defect detection, crack analysis, concrete QC</td><td><div class="win-cell"><div class="win-dot pd"></div> Pred ML</div></td></tr>
+        <tr><td>Cost Estimation</td><td class="g">Reads drawings, generates BOQ, explains variances</td><td>Good at forecasting material prices</td><td><div class="win-cell"><div class="win-dot bd"></div> Both</div></td></tr>
+        <tr><td>Explainability</td><td>Often a black box — "the AI said so"</td><td class="p">Feature importance, decision trees, auditable logic</td><td><div class="win-cell"><div class="win-dot pd"></div> Pred ML</div></td></tr>
+        <tr><td>Communication</td><td class="g">Emails, stakeholder reports, multilingual</td><td>Cannot communicate naturally</td><td><div class="win-cell"><div class="win-dot gd"></div> Gen AI</div></td></tr>
+        <tr><td>Data Requirement</td><td class="g">Works with minimal project data</td><td>Needs large historical datasets to perform</td><td><div class="win-cell"><div class="win-dot gd"></div> Gen AI</div></td></tr>
+        <tr><td>Overall Construction Fit</td><td>Better for office/design/planning side</td><td class="p">Better for site execution and monitoring</td><td><div class="win-cell"><div class="win-dot bd"></div> Context</div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- WEIRD FLOATING CARDS -->
+<section id="weird" class="s2">
+  <div class="chaos-shape cs1"></div>
+  <div class="chaos-shape cs2"></div>
+  <div class="chaos-shape cs3"></div>
+  <div class="sw" style="position:relative;z-index:1;">
+    <div class="ch-tag rv">04 — Strange Things</div>
+    <h2 class="ch-title rv">Weird <span class="b">AI Stuff</span> Happening<br>in Construction Right Now</h2>
+    <div class="float-grid rv">
+      <div class="float-card">
+        <div class="fc-num">01</div>
+        <div class="fc-title">AI That Reads Soil</div>
+        <div class="fc-body">ML models trained on geological data can predict ground conditions before boring starts. They ingest historical borehole logs, soil surveys, and satellite imagery — and output a probability map of what's underground. Boring engineers are not replaced. They just argue with a machine now.</div>
+      </div>
+      <div class="float-card">
+        <div class="fc-num">02</div>
+        <div class="fc-title">Concrete That Talks</div>
+        <div class="fc-body">IoT sensors embedded in concrete pour real-time curing data to AI models. The AI decides when the concrete has actually reached design strength — not the calendar. Result: formwork strikes happen earlier, cycle times shrink, and nobody guesses anymore.</div>
+      </div>
+      <div class="float-card">
+        <div class="fc-num">03</div>
+        <div class="fc-title">Drone Armies</div>
+        <div class="fc-body">Autonomous drone swarms map construction sites daily with millimeter accuracy. The AI compares today's point cloud against the BIM model and generates a progress report with percentage completion per zone. The site manager gets this before morning coffee.</div>
+      </div>
+      <div class="float-card">
+        <div class="fc-num">04</div>
+        <div class="fc-title">AI That Fires Workers</div>
+        <div class="fc-body">Not literally — but productivity AI tracks worker movement patterns via wearables and CCTV. It flags idle time, dangerous proximity to machinery, and thermal fatigue. The data goes to supervisors. What they do with it is a different ethical conversation.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FUTURE TIMELINE -->
+<section id="future">
+  <div class="sw">
+    <div class="ch-tag rv">05 — Timeline</div>
+    <h2 class="ch-title rv">AI Construction <span class="g">Timeline</span></h2>
+    <div class="ft-items rv">
+      <div class="ft-item">
+        <div class="ft-yr now">Now</div>
+        <div class="ft-body">
+          <div class="ft-title">Reality Check</div>
+          <div class="ft-desc">BIM clash detection, safety CV cameras, LLM-generated reports, drone surveys, predictive maintenance on machinery. All of this is deployed on real sites today. Not future. Now.</div>
+          <div class="ft-tags"><span class="ft-tag">BIM</span><span class="ft-tag">Safety CV</span><span class="ft-tag">LLM</span><span class="ft-tag">Drones</span></div>
+        </div>
+      </div>
+      <div class="ft-item">
+        <div class="ft-yr near">2027</div>
+        <div class="ft-body">
+          <div class="ft-title">Autonomous Site Coordination</div>
+          <div class="ft-desc">AI project managers coordinating subcontractors, tracking RFIs, and flagging schedule risks without human input. One human oversees what 10 PMs used to do.</div>
+          <div class="ft-tags"><span class="ft-tag">AI PM</span><span class="ft-tag">Auto-RFI</span><span class="ft-tag">ML Schedule</span></div>
+        </div>
+      </div>
+      <div class="ft-item">
+        <div class="ft-yr near">2029</div>
+        <div class="ft-body">
+          <div class="ft-title">Full Digital Twin Sites</div>
+          <div class="ft-desc">Every construction site has a real-time digital copy. AI runs thousands of simulations nightly to find the optimal next-day work sequence. Workers arrive knowing exactly what to do.</div>
+          <div class="ft-tags"><span class="ft-tag">Digital Twin</span><span class="ft-tag">Simulation</span><span class="ft-tag">IoT</span></div>
+        </div>
+      </div>
+      <div class="ft-item">
+        <div class="ft-yr far">2032</div>
+        <div class="ft-body">
+          <div class="ft-title">Generalist Construction Robots</div>
+          <div class="ft-desc">Robots that can switch between tasks — today bricklaying, tomorrow rebar tying, next week concrete forming. Controlled by AI. Supervised by engineers. The labor question becomes uncomfortable.</div>
+          <div class="ft-tags"><span class="ft-tag">Robotics</span><span class="ft-tag">Multi-task AI</span><span class="ft-tag">Autonomy</span></div>
+        </div>
+      </div>
+      <div class="ft-item">
+        <div class="ft-yr wild">2035+</div>
+        <div class="ft-body">
+          <div class="ft-title">The Weird Part</div>
+          <div class="ft-desc">AI designs the building. AI plans the construction. AI manages the site. AI inspects the output. The engineer's job: frame the problem, define the constraints, and check the AI's ego. Mostly the last one.</div>
+          <div class="ft-tags"><span class="ft-tag">AGI adjacent</span><span class="ft-tag">Full automation</span><span class="ft-tag">Unknown</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MANIFESTO -->
+<div class="manifesto">
+  <div class="m-inner">
+    <span class="m-code">// AI_CONSTRUCTION.exe — STATUS: RUNNING</span>
+    <h2 class="m-title">The Machines<br>Are Building</h2>
+    <p class="m-body">AI is not coming to construction. It is <strong>already there</strong> — in the safety camera that just flagged a missing helmet, in the ML model quietly predicting your project's delay, in the LLM that wrote the last RFI response. The question is not whether to use AI. The question is whether you understand it well enough to <strong>use it better than your competitor.</strong></p>
+    <a class="m-btn" href="https://chat.whatsapp.com/JS7XVLh8v2I4HPLLshwTr2" target="_blank">JOIN INDUSTRCONS →</a>
+  </div>
+</div>
+
+<footer>
+  <div class="f-logo">AI//CONSTRUCT</div>
+  <div class="f-note">© 2025 · Open Knowledge · Construction Tech</div>
+  <div class="f-links"><a href="#battle">Battle</a><a href="#approaches">AI</a><a href="#future">Future</a></div>
+</footer>
+
+<script>
+/* Cursor */
+const c=document.getElementById('c');
+document.addEventListener('mousemove',e=>{c.style.left=e.clientX+'px';c.style.top=e.clientY+'px';});
+
+/* Hero canvas — particle grid */
+const cv=document.getElementById('grid-cv'),ctx=cv.getContext('2d');
+let W,H,t=0;
+const pts=[];
+function resize(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;}
+resize();window.addEventListener('resize',resize);
+for(let i=0;i<50;i++)pts.push({x:Math.random()*1600-200,y:Math.random()*900,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.2,s:Math.random()*.8+.3,c:['#39ff14','#ff006e','#00d4ff','rgba(255,255,255,.4)'][Math.floor(Math.random()*4)]});
+
+function draw(){
+  ctx.clearRect(0,0,W,H);t+=.006;
+  ctx.strokeStyle='rgba(57,255,20,0.04)';ctx.lineWidth=.5;
+  for(let x=0;x<W;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+    const d=Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y);
+    if(d<120){ctx.globalAlpha=(1-d/120)*.2;ctx.strokeStyle='#39ff14';ctx.lineWidth=.4;ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();}
+  }
+  ctx.globalAlpha=1;
+  pts.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<-50)p.x=W+20;if(p.x>W+50)p.x=-20;
+    if(p.y<-50)p.y=H+20;if(p.y>H+50)p.y=-20;
+    ctx.globalAlpha=.3+.3*Math.sin(t+p.x*.01);
+    ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,Math.PI*2);ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* Reveal */
+const rvEls=document.querySelectorAll('.rv');
+const ro=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on');});},{threshold:.07,rootMargin:'0px 0px -20px 0px'});
+rvEls.forEach(r=>ro.observe(r));
+setTimeout(()=>{document.querySelectorAll('.rv').forEach(el=>{if(el.getBoundingClientRect().top<window.innerHeight+200)el.classList.add('on');});},300);
+
+/* Approach cards mouse glow */
+document.querySelectorAll('.ap-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    card.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');
+    card.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');
+  });
+});
+</script>
+</body>
+</html>
